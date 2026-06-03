@@ -8,8 +8,8 @@
 #include <memory>
 int WIDTH=1000;
 int HEIGHT=1000;
-float GRAVITY=10;
-int raodenoba=1000;
+float GRAVITY=1;
+int raodenoba=100;
 struct nawilaki{
    Vector2 pos,vel,acc;
    float radius,mass;
@@ -38,8 +38,8 @@ void apply_grav(nawilaki &a,nawilaki &b){
     }
     Vector2 dir=Vector2Subtract(b.pos,a.pos); 
     float dist=Vector2LengthSqr(dir);
-     if(dist<10.0f){
-        dist+=10.0f;
+     if(dist<100.0f){
+        dist+=100.0f;
     }
     float FORCE=GRAVITY*a.mass*b.mass/dist;
    
@@ -97,18 +97,12 @@ int main(){
     particles.pb(std::move(s));
 
     while(!WindowShouldClose()){
-        BeginDrawing();
-        ClearBackground(BLACK);
-        DrawFPS(0,0);
         for(int i=0;i<particles.size();++i){
+            if (!particles[i]->active) continue;
             for(int j=i+1;j<particles.size();++j){
-                if(i==j or !particles[i]->active or !particles[j]->active){
-                  continue;
-                }
                 if(is_colliding(*particles[i],*particles[j])){
                    combine(*particles[i],*particles[j]);
-                    continue;
-        
+                   if (!particles[i]->active) break; 
                 }
                 else{
                    apply_grav(*particles[i],*particles[j]);
@@ -116,6 +110,17 @@ int main(){
                 }
             }
         }
+        for(auto& particle:particles){
+             particle->apply_vel();
+        }
+        particles.erase(
+            std::remove_if(particles.begin(), particles.end(), 
+                [](const std::unique_ptr<nawilaki>& p) { return !p->active; }), 
+            particles.end()
+        );
+        BeginDrawing();
+        ClearBackground(BLACK);
+        DrawFPS(0,0);
         for(auto& particle:particles){
              particle->draw();
              particle->apply_vel();
