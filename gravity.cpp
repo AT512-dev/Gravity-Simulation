@@ -8,7 +8,7 @@
 #include <memory>
 int WIDTH=1000;
 int HEIGHT=1000;
-float GRAVITY=1;
+float GRAVITY=10;
 int raodenoba=100;
 struct nawilaki{
    Vector2 pos,vel,acc;
@@ -69,6 +69,7 @@ void combine(nawilaki &a,nawilaki &b){
     float new_radius=sqrtf((a.radius*a.radius)+(b.radius*b.radius));
     didi->vel=Vector2Scale(Vector2Add(m1,m2),1.0f/didi->mass);
     didi->radius=new_radius;
+    didi->color=RED;
     patara->active=false;
 }
 
@@ -85,7 +86,7 @@ int main(){
         p->vel={(float)GetRandomValue(-1,1), (float)GetRandomValue(-1,1)};
         p->mass=1.0f;
         p->radius=2.0f;
-        p->color=RED;
+        p->color=WHITE;
         particles.pb(std::move(p));
        
     }
@@ -106,18 +107,14 @@ int main(){
                 }
                 else{
                    apply_grav(*particles[i],*particles[j]);
-                     apply_grav(*particles[j],*particles[i]);
+                    apply_grav(*particles[j],*particles[i]);
                 }
             }
         }
         for(auto& particle:particles){
              particle->apply_vel();
         }
-        particles.erase(
-            std::remove_if(particles.begin(), particles.end(), 
-                [](const std::unique_ptr<nawilaki>& p) { return !p->active; }), 
-            particles.end()
-        );
+        particles.erase(std::remove_if(particles.begin(), particles.end(), [](const std::unique_ptr<nawilaki>& p) { return !p->active; }), particles.end());
         BeginDrawing();
         ClearBackground(BLACK);
         DrawFPS(0,0);
